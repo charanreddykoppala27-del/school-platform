@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/utils/supabase/client";
+import AuthCard from "@/components/AuthCard";
+import { inputClass, buttonClass } from "@/components/form-styles";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -23,60 +25,80 @@ export default function LoginPage() {
       password,
     });
 
-    setLoading(false);
-
     if (error) {
       setError(error.message);
+      setLoading(false);
       return;
     }
 
-    router.push("/");
+    // The /dashboard index route redirects to the signed-in user's own
+    // role dashboard (admin/teacher/student/parent).
+    router.push("/dashboard");
     router.refresh();
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-8">
-      <form
-        onSubmit={handleSubmit}
-        className="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-6 shadow-sm"
-      >
-        <h1 className="mb-6 text-center text-2xl font-bold">Log in</h1>
-
-        <label className="mb-1 block text-sm font-medium">Email</label>
-        <input
-          type="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="mb-4 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-        />
-
-        <label className="mb-1 block text-sm font-medium">Password</label>
-        <input
-          type="password"
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="mb-4 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-        />
-
-        {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-50"
-        >
-          {loading ? "Logging in..." : "Log in"}
-        </button>
-
-        <p className="mt-4 text-center text-sm text-slate-600">
+    <AuthCard
+      title="Log in"
+      footer={
+        <>
           Don&apos;t have an account?{" "}
-          <Link href="/signup" className="font-medium underline">
+          <Link
+            href="/signup"
+            className="font-medium text-slate-900 underline underline-offset-2"
+          >
             Sign up
           </Link>
-        </p>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <div>
+          <label
+            htmlFor="email"
+            className="mb-1.5 block text-sm font-medium text-slate-700"
+          >
+            Email
+          </label>
+          <input
+            id="email"
+            type="email"
+            required
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className={inputClass}
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="password"
+            className="mb-1.5 block text-sm font-medium text-slate-700"
+          >
+            Password
+          </label>
+          <input
+            id="password"
+            type="password"
+            required
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className={inputClass}
+          />
+        </div>
+
+        {error && (
+          <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+            {error}
+          </p>
+        )}
+
+        <button type="submit" disabled={loading} className={buttonClass}>
+          {loading ? "Logging in..." : "Log in"}
+        </button>
       </form>
-    </main>
+    </AuthCard>
   );
 }
